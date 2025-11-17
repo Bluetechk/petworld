@@ -1,0 +1,243 @@
+/* Floating Paw Animation */
+@keyframes floatingPaw {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-30px) rotate(15deg);
+    opacity: 1;
+  }
+}
+
+/* Floating Heart Animation */
+@keyframes floatingHeart {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-40px) rotate(-15deg);
+    opacity: 1;
+  }
+}
+
+/* Bounce Animation */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* Pulse Animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Shine Animation */
+@keyframes shine {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* Wiggle Animation */
+@keyframes wiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+
+/* Scale In Animation */
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Slide In From Left */
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Slide In From Right */
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Glow Animation */
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(139, 92, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+  }
+}
+
+/* Floating Element */
+.float-paw {
+  animation: floatingPaw 3s ease-in-out infinite;
+}
+
+.float-heart {
+  animation: floatingHeart 3.5s ease-in-out infinite;
+}
+
+/* Interactive Elements */
+.bounce-animation {
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.pulse-animation {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.wiggle-animation:hover {
+  animation: wiggle 0.5s ease-in-out;
+}
+
+.scale-in {
+  animation: scaleIn 0.5s ease-out;
+}
+
+.slide-in-left {
+  animation: slideInLeft 0.6s ease-out;
+}
+
+.slide-in-right {
+  animation: slideInRight 0.6s ease-out;
+}
+
+.glow-animation {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Button Animations */
+.button-lift {
+  transition: all 0.3s ease;
+}
+
+.button-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.button-lift:active {
+  transform: translateY(-2px);
+}
+
+/* Card Animations */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+/* Floating Background Elements */
+.floating-bg-element {
+  position: fixed;
+  pointer-events: none;
+  font-size: 3rem;
+  z-index: 0;
+}
+
+.floating-bg-element.paw-1 {
+  top: 10%;
+  left: 5%;
+  animation: floatingPaw 4s ease-in-out infinite;
+}
+
+.floating-bg-element.paw-2 {
+  top: 30%;
+  right: 8%;
+  animation: floatingPaw 5s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+.floating-bg-element.heart-1 {
+  top: 60%;
+  left: 10%;
+  animation: floatingHeart 4.5s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+.floating-bg-element.heart-2 {
+  bottom: 15%;
+  right: 5%;
+  animation: floatingHeart 5s ease-in-out infinite;
+  animation-delay: 1.5s;
+}
+
+/* Text Animations */
+.text-glow {
+  text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  animation: glow 3s ease-in-out infinite;
+}
+
+/* Smooth Page Transitions */
+.fade-in {
+  animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Responsive Animations */
+@media (prefers-reduced-motion: no-preference) {
+  * {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (max-width: 768px) {
+  .floating-bg-element {
+    font-size: 2rem;
+    opacity: 0.6;
+  }
+}
