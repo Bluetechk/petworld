@@ -8,7 +8,7 @@ export default function HelpCenter() {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-3">Getting Started</h2>
           <ul className="list-disc pl-5 text-gray-700 space-y-2">
-            <li><strong>Creating an account:</strong> You can use the app anonymously; to save data permanently use the upload and Supabase-backed features if configured.</li>
+            <li><strong>Creating an account:</strong> You can use the app anonymously;</li>
             <li><strong>Uploading photos:</strong> From the Upload page you can add photos, captions, and mark a photo as a memorial when appropriate.</li>
             <li><strong>Viewing the gallery:</strong> Click "Explore Gallery" or the Pet Gallery link in the footer to view the full gallery.</li>
           </ul>
@@ -26,7 +26,7 @@ export default function HelpCenter() {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-3">Managing Your Content</h2>
           <ul className="list-disc pl-5 text-gray-700 space-y-2">
-            <li><strong>Edit or remove photos:</strong> Uploaded photos are saved in localStorage and/or your Supabase instance. To remove a photo, use the gallery's delete action if available. You can also clear browser storage, but that affects local data only.</li>
+            <li><strong>Edit or remove photos:</strong> Uploaded photos are saved in  Supabase instance. To remove a photo, use the gallery's delete action. You can also clear browser storage, but that affects local data only.</li>
             <li><strong>Comments and interactions:</strong> Users can add comments to memorials; these are stored in localStorage under `petworld_memorial_comments` when using the local UI.</li>
           </ul>
         </section>

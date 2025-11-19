@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, X } from 'lucide-react';
+import { supabase, Photo } from '../lib/supabase';
 
 type AnyPhoto = Record<string, any>;
 
@@ -25,35 +26,56 @@ export default function MemorialGallery() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const loadMemorials = () => {
+  const loadMemorials = async () => {
     try {
-      const raw = localStorage.getItem('petworld_photos');
-      if (!raw) {
+      // Fetch pets that are memorials with their related photos
+      const { data: pets, error: petsError } = await supabase
+        .from('pets')
+        .select(`
+          *,
+          photos (*)
+        `)
+        .eq('is_memorial', true);
+
+      if (petsError) {
+        console.error('Failed to load memorials from Supabase', petsError);
         setMemorials([]);
-        setLoading(false);
         return;
       }
 
-      const parsed = JSON.parse(raw) as AnyPhoto[];
-      if (!Array.isArray(parsed)) {
-        setMemorials([]);
-        setLoading(false);
-        return;
-      }
+      // Transform the data to match the expected structure
+      const transformedMemorials = (pets || []).map(pet => ({
+        id: pet.id,
+        petName: pet.name,
+        name: pet.name,
+        pet_name: pet.name,
+        title: pet.name,
+        type: pet.type,
+        bio: pet.bio,
+        is_memorial: pet.is_memorial,
+        passed_date: pet.passed_date,
+        datePassed: pet.passed_date,
+        date_passed: pet.passed_date,
+        created_at: pet.created_at,
+        photos: pet.photos?.map((photo: Photo) => photo.image_url) || [],
+        image_url: pet.photos?.[0]?.image_url,
+        imageUrl: pet.photos?.[0]?.image_url,
+        preview: pet.photos?.[0]?.image_url,
+        photo: pet.photos?.[0]?.image_url,
+        src: pet.photos?.[0]?.image_url,
+        // Add other fields that might be expected
+        memorial: pet.bio, // Using bio as memorial text for now
+        special: '', // Could be extended later
+        yourName: 'User', // This would need to be fetched from user profile
+        uploaderName: 'User',
+        uploader: 'User',
+        rememberedBy: 'User',
+        user: 'User'
+      }));
 
-      // Filter items that are memorials. Support multiple possible field names.
-      const filtered = parsed.filter((p) => {
-        if (typeof p !== 'object' || p === null) return false;
-        // common fields: is_memorial, isMemorial
-        if (p.is_memorial === true || p.isMemorial === true) return true;
-        // fallback: presence of memorial text or datePassed
-        if (p.memorial || p.datePassed || p.date_passed) return true;
-        return false;
-      });
-
-      setMemorials(filtered);
+      setMemorials(transformedMemorials);
     } catch (err) {
-      console.error('Failed to load memorials from localStorage', err);
+      console.error('Failed to load memorials from Supabase', err);
       setMemorials([]);
     } finally {
       setLoading(false);
@@ -79,16 +101,28 @@ export default function MemorialGallery() {
     setCommentText('');
   };
 
-  const loadCommentsFor = (memorialId: string) => {
+  const loadCommentsFor = async (memorialId: string) => {
     try {
-      const raw = localStorage.getItem('petworld_memorial_comments');
-      if (!raw) {
+      const { data: commentsData, error } = await supabase
+        .from('memorial_comments')
+        .select('*')
+        .eq('pet_id', memorialId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Failed to load comments from Supabase', error);
         setComments([]);
         return;
       }
-      const parsed = JSON.parse(raw || '{}');
-      const list = parsed[memorialId] || [];
-      setComments(list);
+
+      // Transform to match expected format
+      const transformedComments = (commentsData || []).map(comment => ({
+        name: comment.name,
+        text: comment.text,
+        created_at: comment.created_at
+      }));
+
+      setComments(transformedComments);
     } catch (err) {
       console.error('Failed to load comments', err);
       setComments([]);

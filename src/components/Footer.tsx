@@ -13,7 +13,7 @@ export default function Footer() {
               <span className="text-2xl font-bold">PetWorld</span>
             </div>
             <p className="text-gray-400 mb-4 leading-relaxed">
-              Celebrating the emotional impact animals have on us and how they make a significant impact in our lives, connecting and uniting us.
+              Celebrating the emotional impact animals have on us and how they make a significant impact in our lives by connecting and uniting us.
             </p>
           </div>
 

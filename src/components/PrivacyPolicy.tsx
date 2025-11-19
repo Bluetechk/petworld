@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
         </p>
 
         <p className="text-gray-700 mb-6">
-          PetWorld ("we", "our", "us") respects your privacy and is committed to protecting your personal
+          PetWorld we respects your privacy and is committed to protecting your personal
           information. This Privacy Policy explains what information we collect, how we use it, and the choices
           you have regarding your information when you use our website and services.
         </p>

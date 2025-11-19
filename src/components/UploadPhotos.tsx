@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Upload, X, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 
 type PhotoFile = {
   id: string;
@@ -52,40 +53,76 @@ export default function UploadPhotos() {
 
     setUploading(true);
     try {
-      // convert files to data URLs and save to localStorage so gallery can show them
-      const toDataUrl = (file: File) =>
-        new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(new Error('Failed to read file'));
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(file);
-        });
-
-      const existingRaw = localStorage.getItem('petworld_photos');
-      const existing = existingRaw ? JSON.parse(existingRaw) : [];
-
-      const newItems: any[] = [];
+      // Upload each photo to Supabase storage and create database record
       for (let i = 0; i < photos.length; i++) {
         const photo = photos[i];
-        const dataUrl = await toDataUrl(photo.file);
-        const item = {
-          id: `${Date.now()}-${i}`,
-          pet_name: batchPetName || '',
-          caption: batchCaption || '',
-          uploaderName: uploaderName || 'Anonymous',
-          image_url: dataUrl,
-          is_memorial: false,
-          created_at: new Date().toISOString(),
-        };
-        newItems.push(item);
+
+        // Upload file to Supabase Storage
+        const fileExt = photo.file.name.split('.').pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('pet-photo')
+          .upload(fileName, photo.file);
+
+        if (uploadError) throw uploadError;
+
+        // Get public URL
+        const { data: { publicUrl } } = supabase.storage
+          .from('pet-photo')
+          .getPublicUrl(fileName);
+
+        // Get current user
+        const { data: { user } } = await supabase.auth.getUser();
+
+        // Create pet record if this is the first photo for this pet
+        let petId = null;
+        if (batchPetName) {
+          // Check if pet exists
+          const { data: existingPet } = await supabase
+            .from('pets')
+            .select('id')
+            .eq('name', batchPetName)
+            .eq('user_id', user?.id)
+            .single();
+
+          if (!existingPet) {
+            // Create new pet
+            const { data: newPet, error: petError } = await supabase
+              .from('pets')
+              .insert({
+                name: batchPetName,
+                type: 'unknown', // Could be enhanced to collect pet type
+                bio: '',
+                is_memorial: false,
+                user_id: user?.id
+              })
+              .select('id')
+              .single();
+
+            if (petError) throw petError;
+            petId = newPet.id;
+          } else {
+            petId = existingPet.id;
+          }
+        }
+
+        // Create photo record
+        const { error: photoError } = await supabase
+          .from('photos')
+          .insert({
+            pet_id: petId,
+            user_id: user?.id,
+            image_url: publicUrl,
+            caption: batchCaption || photo.caption || '',
+            is_memorial: false
+          });
+
+        if (photoError) throw photoError;
+
         setUploadProgress(Math.round(((i + 1) / photos.length) * 100));
         // small delay so progress UI updates smoothly
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         await new Promise((resolve) => setTimeout(resolve, 150));
       }
-
-      const merged = [...newItems, ...existing];
-      localStorage.setItem('petworld_photos', JSON.stringify(merged));
 
       setUploadProgress(100);
       setTimeout(() => {
@@ -93,6 +130,7 @@ export default function UploadPhotos() {
       }, 500);
     } catch (error) {
       console.error('Upload failed:', error);
+      alert('Failed to upload photos. Please try again.');
     } finally {
       setUploading(false);
     }

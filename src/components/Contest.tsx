@@ -115,28 +115,6 @@ export default function Contest() {
     return `${window.location.origin}${window.location.pathname.replace(/#.*$/, '')}/contest/vote/${entryId}`.replace('//contest', '/contest');
   };
 
-  const canVote = (entryId: string) => {
-    const votedRaw = localStorage.getItem('petworld_contest_voted') || '[]';
-    try {
-      const arr = JSON.parse(votedRaw) as string[];
-      return !arr.includes(entryId);
-    } catch {
-      return true;
-    }
-  };
-
-  const castVote = (entryId: string) => {
-    if (!contest) return;
-    const votedRaw = localStorage.getItem('petworld_contest_voted') || '[]';
-    const arr = JSON.parse(votedRaw) as string[];
-    if (arr.includes(entryId)) return;
-    arr.push(entryId);
-    localStorage.setItem('petworld_contest_voted', JSON.stringify(arr));
-
-    const updated = { ...contest, entries: contest.entries.map((en) => (en.id === entryId ? { ...en, votes: (en.votes || 0) + 1 } : en)) };
-    setContest(updated);
-    saveContestToStorage(updated);
-  };
 
   const entryScore = (entryId: string) => {
     // score = votes + average rating (if available in petworld_ratings)

@@ -42,7 +42,7 @@ export default function ContactUs() {
           <div className="space-y-6">
             <h2 className="text-3xl font-bold text-gray-900">Contact Us</h2>
             <p className="text-gray-600">
-              Have a question, suggestion, or need help? Send us a message and we'll get back to you shortly.
+              Have a question, suggestion, or need help? Send us a message and we'll get to you shortly.
             </p>
 
             <div className="space-y-4">
@@ -52,7 +52,7 @@ export default function ContactUs() {
                 </div>
                 <div>
                   <div className="font-semibold text-gray-900">Email</div>
-                  <div className="text-gray-600">support@petworld.example</div>
+                  <div className="text-gray-600">supportpetworld@gmail.com</div>
                 </div>
               </div>
 
@@ -62,7 +62,7 @@ export default function ContactUs() {
                 </div>
                 <div>
                   <div className="font-semibold text-gray-900">Phone</div>
-                  <div className="text-gray-600">+1 (555) 123-4567</div>
+                  <div className="text-gray-600">+231 (772) 043-005</div>
                 </div>
               </div>
 
@@ -72,7 +72,7 @@ export default function ContactUs() {
                 </div>
                 <div>
                   <div className="font-semibold text-gray-900">Location</div>
-                  <div className="text-gray-600">Online / Remote</div>
+                  <div className="text-gray-600">Online</div>
                 </div>
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function ContactUs() {
             <div className="mt-4 flex items-center justify-between">
               <div className="text-sm text-gray-600">
                 {status === 'error' && <span className="text-red-500">Please complete required fields.</span>}
-                {status === 'sent' && <span className="text-teal-600">Thanks — your message was saved.</span>}
+                {status === 'sent' && <span className="text-teal-600">Thanks — We will get back to you shortly.</span>}
               </div>
               <button
                 type="submit"
