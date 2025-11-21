@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
-import { type Photo } from '../lib/supabase';
+import { supabase, type Photo } from '../lib/supabase';
 
 type PhotoWithRating = Photo & {
   petName?: string;
@@ -29,28 +29,56 @@ export default function FullGallery() {
 
   const loadPhotos = async () => {
     try {
-      const localRaw = localStorage.getItem('petworld_photos');
-      if (localRaw) {
-        try {
-          const localData = JSON.parse(localRaw) as PhotoWithRating[];
-          if (Array.isArray(localData)) {
-            // Filter out memorial items - only show regular pet photos
-            const filtered = localData.filter((p: any) => {
-              if (p.is_memorial === true || p.isMemorial === true) return false;
-              if (p.memorial || p.datePassed || p.date_passed) return false;
-              return true;
-            });
-            setPhotos(filtered);
-            setLoading(false);
-            return;
+      // Always load from Supabase first (source of truth)
+      const { data, error } = await supabase
+        .from('photos')
+        .select('*')
+        .eq('is_memorial', false)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error loading photos from Supabase:', error);
+        // Fallback to localStorage if Supabase fails
+        const localRaw = localStorage.getItem('petworld_photos');
+        if (localRaw) {
+          try {
+            const localData = JSON.parse(localRaw) as PhotoWithRating[];
+            if (Array.isArray(localData)) {
+              // Filter out memorial items - only show regular pet photos
+              const filtered = localData.filter((p: any) => {
+                if (p.is_memorial === true || p.isMemorial === true) return false;
+                if (p.memorial || p.datePassed || p.date_passed) return false;
+                return true;
+              });
+              setPhotos(filtered);
+              setLoading(false);
+              return;
+            }
+          } catch (err) {
+            console.error('Failed parsing local photos:', err);
           }
-        } catch (err) {
-          console.error('Failed parsing local photos:', err);
+        }
+        setPhotos([]);
+      } else {
+        // Filter out memorial items and set photos
+        const filtered = (data || []).filter((p: any) => {
+          if (p.is_memorial === true || p.isMemorial === true) return false;
+          if (p.memorial || p.datePassed || p.date_passed) return false;
+          return true;
+        });
+        setPhotos(filtered);
+        // Optionally sync to localStorage for offline access
+        if (filtered.length > 0) {
+          try {
+            localStorage.setItem('petworld_photos', JSON.stringify(filtered));
+          } catch (e) {
+            // Ignore localStorage errors
+          }
         }
       }
-      setPhotos([]);
     } catch (error) {
       console.error('Error loading photos:', error);
+      setPhotos([]);
     } finally {
       setLoading(false);
     }

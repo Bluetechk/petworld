@@ -20,22 +20,7 @@ export default function PhotoGallery() {
 
   const loadPhotos = async () => {
     try {
-      // first try to load from localStorage (fast, immediate)
-      const localRaw = localStorage.getItem('petworld_photos');
-      if (localRaw) {
-        try {
-          const localData = JSON.parse(localRaw) as Photo[];
-          if (Array.isArray(localData) && localData.length > 0) {
-            setPhotos(localData.slice(0, 5));
-            setLoading(false);
-            return;
-          }
-        } catch (err) {
-          console.error('Failed parsing local photos:', err);
-        }
-      }
-
-      // fallback to Supabase if localStorage is empty / not present
+      // Always load from Supabase first (source of truth)
       const { data, error } = await supabase
         .from('photos')
         .select('*')
@@ -43,10 +28,37 @@ export default function PhotoGallery() {
         .order('created_at', { ascending: false })
         .limit(5);
 
-      if (error) throw error;
-      setPhotos(data || []);
+      if (error) {
+        console.error('Error loading photos from Supabase:', error);
+        // Fallback to localStorage if Supabase fails
+        const localRaw = localStorage.getItem('petworld_photos');
+        if (localRaw) {
+          try {
+            const localData = JSON.parse(localRaw) as Photo[];
+            if (Array.isArray(localData) && localData.length > 0) {
+              setPhotos(localData.slice(0, 5));
+              setLoading(false);
+              return;
+            }
+          } catch (err) {
+            console.error('Failed parsing local photos:', err);
+          }
+        }
+        setPhotos([]);
+      } else {
+        setPhotos(data || []);
+        // Optionally sync to localStorage for offline access
+        if (data && data.length > 0) {
+          try {
+            localStorage.setItem('petworld_photos', JSON.stringify(data));
+          } catch (e) {
+            // Ignore localStorage errors
+          }
+        }
+      }
     } catch (error) {
       console.error('Error loading photos:', error);
+      setPhotos([]);
     } finally {
       setLoading(false);
     }

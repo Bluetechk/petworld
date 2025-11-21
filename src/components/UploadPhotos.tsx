@@ -71,53 +71,71 @@ export default function UploadPhotos() {
           .from('pet-photo')
           .getPublicUrl(fileName);
 
-        // Get current user
+        // Get current user (may be null if not authenticated)
         const { data: { user } } = await supabase.auth.getUser();
+        
+        // For anonymous users, we'll use a guest user_id or allow null
+        // First, try to create photo record (pet_id can be null for anonymous uploads)
+        let photoInsertData: any = {
+          pet_id: null,
+          user_id: user?.id || null,
+          image_url: publicUrl,
+          caption: batchCaption || photo.caption || uploaderName || '',
+          is_memorial: false
+        };
 
-        // Create pet record if this is the first photo for this pet
+        // Only create pet record if user is authenticated and pet name is provided
         let petId = null;
-        if (batchPetName) {
-          // Check if pet exists
-          const { data: existingPet } = await supabase
-            .from('pets')
-            .select('id')
-            .eq('name', batchPetName)
-            .eq('user_id', user?.id)
-            .single();
-
-          if (!existingPet) {
-            // Create new pet
-            const { data: newPet, error: petError } = await supabase
+        if (user && batchPetName) {
+          try {
+            // Check if pet exists
+            const { data: existingPet } = await supabase
               .from('pets')
-              .insert({
-                name: batchPetName,
-                type: 'unknown', // Could be enhanced to collect pet type
-                bio: '',
-                is_memorial: false,
-                user_id: user?.id
-              })
               .select('id')
-              .single();
+              .eq('name', batchPetName)
+              .eq('user_id', user.id)
+              .maybeSingle();
 
-            if (petError) throw petError;
-            petId = newPet.id;
-          } else {
-            petId = existingPet.id;
+            if (!existingPet) {
+              // Create new pet
+              const { data: newPet, error: petError } = await supabase
+                .from('pets')
+                .insert({
+                  name: batchPetName,
+                  type: 'unknown',
+                  bio: '',
+                  is_memorial: false,
+                  user_id: user.id
+                })
+                .select('id')
+                .single();
+
+              if (petError) {
+                console.warn('Failed to create pet record:', petError);
+                // Continue without pet_id
+              } else {
+                petId = newPet.id;
+                photoInsertData.pet_id = petId;
+              }
+            } else {
+              petId = existingPet.id;
+              photoInsertData.pet_id = petId;
+            }
+          } catch (petErr) {
+            console.warn('Error with pet record:', petErr);
+            // Continue without pet_id
           }
         }
 
         // Create photo record
         const { error: photoError } = await supabase
           .from('photos')
-          .insert({
-            pet_id: petId,
-            user_id: user?.id,
-            image_url: publicUrl,
-            caption: batchCaption || photo.caption || '',
-            is_memorial: false
-          });
+          .insert(photoInsertData);
 
-        if (photoError) throw photoError;
+        if (photoError) {
+          console.error('Photo insert error:', photoError);
+          throw photoError;
+        }
 
         setUploadProgress(Math.round(((i + 1) / photos.length) * 100));
         // small delay so progress UI updates smoothly
@@ -125,12 +143,26 @@ export default function UploadPhotos() {
       }
 
       setUploadProgress(100);
+      
+      // Clear the form
+      setPhotos([]);
+      setBatchPetName('');
+      setBatchCaption('');
+      setUploaderName('');
+      
+      // Show success message
+      alert(`Successfully uploaded ${photos.length} photo(s)!`);
+      
+      // Navigate home after a brief delay
       setTimeout(() => {
         navigate('/');
+        // Trigger a page refresh to update the gallery
+        window.location.reload();
       }, 500);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Upload failed:', error);
-      alert('Failed to upload photos. Please try again.');
+      const errorMessage = error?.message || 'Failed to upload photos. Please try again.';
+      alert(`Upload failed: ${errorMessage}\n\nNote: The photo may have been uploaded to storage but not saved to the database.`);
     } finally {
       setUploading(false);
     }

@@ -53,7 +53,7 @@ export default function FeaturesSection() {
             description="Compete and vote for the cutest pets in our community"
             buttonText="Join Contest"
             buttonVariant="blue"
-            onAction={() => handleFeatureClick('contest')}
+            onAction={() => navigate('/contest')}
           />
         </div>
       </div>

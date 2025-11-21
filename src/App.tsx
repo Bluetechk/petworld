@@ -15,6 +15,8 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import HelpCenter from './components/HelpCenter';
 import Contest from './components/Contest';
 import ContestVote from './components/ContestVote';
+import ContestWinners from './components/ContestWinners';
+import ContestJoin from './components/ContestJoin';
 
 function HomePage() {
   return (
@@ -42,8 +44,10 @@ function App() {
         <Route path="/contact" element={<ContactUs />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/help" element={<HelpCenter />} />
-        <Route path="/contest" element={<Contest />} />
+        <Route path="/contest" element={<ContestWinners />} />
+        <Route path="/contest/join" element={<ContestJoin />} />
         <Route path="/contest/vote/:id" element={<ContestVote />} />
+        <Route path="/contest/manage" element={<Contest />} />
         <Route path="/display" element={<DynamicDisplay />} />
       </Routes>
     </Router>

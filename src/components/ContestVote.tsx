@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { ensureActiveContest, recordVote, saveContest, type Contest } from '../lib/contestStorage';
 
 export default function ContestVote() {
   const { id } = useParams<{ id: string }>();
@@ -7,12 +8,9 @@ export default function ContestVote() {
   const [voted, setVoted] = useState(false);
 
   useEffect(() => {
-    const raw = localStorage.getItem('petworld_contests');
-    if (!raw || !id) return;
+    if (!id) return;
     try {
-      const arr = JSON.parse(raw) as any[];
-      const contest = arr[0];
-      if (!contest) return;
+      const contest = ensureActiveContest();
       const en = contest.entries.find((e: any) => e.id === id);
       setEntry(en || null);
       const votedRaw = localStorage.getItem('petworld_contest_voted') || '[]';
@@ -25,22 +23,17 @@ export default function ContestVote() {
 
   const castVote = () => {
     if (!entry || !id) return;
-    const votedRaw = localStorage.getItem('petworld_contest_voted') || '[]';
-    const arr = JSON.parse(votedRaw) as string[];
-    if (arr.includes(id)) return setVoted(true);
-    arr.push(id);
-    localStorage.setItem('petworld_contest_voted', JSON.stringify(arr));
+    if (!recordVote(id)) return setVoted(true);
 
-    // increment stored contest entry
-    const raw = localStorage.getItem('petworld_contests');
-    if (!raw) return;
     try {
-      const contests = JSON.parse(raw) as any[];
-      const contest = contests[0];
-      contest.entries = contest.entries.map((e: any) => (e.id === id ? { ...e, votes: (e.votes || 0) + 1 } : e));
-      localStorage.setItem('petworld_contests', JSON.stringify(contests));
+      const contest = ensureActiveContest();
+      const updatedEntries = contest.entries.map((e: any) =>
+        e.id === id ? { ...e, votes: (e.votes || 0) + 1 } : e,
+      );
+      const updatedContest: Contest = { ...contest, entries: updatedEntries };
+      saveContest(updatedContest);
       setVoted(true);
-      setEntry((prev: any) => ({ ...prev, votes: (prev.votes || 0) + 1 }));
+      setEntry((prev: any) => ({ ...prev, votes: (prev?.votes || 0) + 1 }));
     } catch (e) {
       console.error(e);
     }
